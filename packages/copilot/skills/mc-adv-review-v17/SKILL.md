@@ -27,6 +27,8 @@ Where a step below names a difference, it names the mode with it; everything els
 
 `mc17 version`, exact-title resolution of the Mission's `MANIFEST-{SCOPE}-001`, pin gate as everywhere (a v1.6 Mission has no review law in this line). Settle the mode first, because the mode settles the title: resolve the next `REVIEW-{SCOPE}-{NNN}` in review mode and the next `VERIFICATION-{SCOPE}-{NNN}` in verify mode, by listing the collection's titles under that prefix. **Those two title forms are the only names the evidence join reads as evidence** (IP-MC17-011 settlement 2): an asset published under a third name is invisible to the half of the join that hunts an evidence asset no record cites, so the form is load-bearing. Record who ordered the act, in the authority's words verbatim; an act nobody ordered is this skill refusing to invent authority - the runner may order one and the record then says so.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 0b - The Mission's parameters, read first
 
 Run `mc17 params {manifest_asset_id} --ledger {ledger_asset_id}` and take two values, each from the row in force or from the default the plugin ships: `review.triage-before-obligation`, on by default, which decides the shape of Step 4, and `review.refs-scope`, target by default, which decides the refs the record carries. Say in the report which value each read and where it came from.

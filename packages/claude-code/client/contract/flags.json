@@ -3,7 +3,7 @@
   "source": {
     "repository": "devyonq-saas",
     "path": "src/devyonq/server/harness",
-    "commit": "010a1b38f6f3e1f7c7a0cb66ae11f90cb83039e7"
+    "commit": "f5866788175d6a1207d0151de4354c5fa6cef8fb"
   },
   "global": [
     "--json",
@@ -86,12 +86,13 @@
         "--factory",
         "--json",
         "--manifest",
+        "--mission",
         "--mo",
         "--project",
         "--to"
       ],
       "usage": [
-        "mission register --project <project id> --manifest <Manifest asset id> [--factory <Factory id>] [--collection <collection id>] [--bo <address>] [--to <address>] [--mo <address>] [--ao <address>] [--json]"
+        "mission register --project <project id> --manifest <Manifest asset id> [--mission <DevyonQ Mission id>] [--factory <Factory id>] [--collection <collection id>] [--bo <address>] [--to <address>] [--mo <address>] [--ao <address>] [--json]"
       ]
     },
     "accept": {
@@ -1245,6 +1246,77 @@
         "wave verify [--token t] [--repo p]   the token against the lock (MC17_WAVE_TOKEN by default)",
         "wave hooks [--repo p] [--force]     install .mc17/hooks/pre-commit and .mc17/hooks/pre-merge-commit and set core.hooksPath; an earlier copy of the plugin's own hook is replaced, and a repo that installed the hooks with an earlier release runs this again",
         "wave unlock (--token t | --force <reason>) [--repo p] [--no-commit]   remove the lock and commit the removal in the same act, with the token or under the journaled override carrying the reason"
+      ]
+    },
+    "wave draft": {
+      "flags": [
+        "--accept",
+        "--add",
+        "--arch",
+        "--artifact",
+        "--attribution",
+        "--base",
+        "--branch",
+        "--check",
+        "--clones",
+        "--commit",
+        "--config",
+        "--connector",
+        "--docs",
+        "--draft",
+        "--facts",
+        "--fix",
+        "--force",
+        "--git",
+        "--hand",
+        "--hex",
+        "--hooks",
+        "--ledger",
+        "--lens",
+        "--lenses",
+        "--lock",
+        "--ls-files",
+        "--manifest",
+        "--map",
+        "--members",
+        "--mode",
+        "--name",
+        "--no-clerk",
+        "--no-commit",
+        "--none",
+        "--object",
+        "--out",
+        "--plan",
+        "--pre-commit",
+        "--pre-merge-commit",
+        "--prompts",
+        "--record",
+        "--release",
+        "--remote",
+        "--repo",
+        "--resume",
+        "--rev-parse",
+        "--rm",
+        "--role",
+        "--ruling",
+        "--runner-return",
+        "--script",
+        "--seq",
+        "--sha256",
+        "--start",
+        "--string",
+        "--supersedes",
+        "--symbolic-ref",
+        "--template",
+        "--token",
+        "--unknown",
+        "--unlock",
+        "--utf8",
+        "--verify",
+        "--work"
+      ],
+      "usage": [
+        "wave draft --manifest <id|f> --ledger <id|f> --members <id|f,...> [--mode fleet|hand] [--seq NNN] [--supersedes <plan>] --out <answers.json>  the answers of a new wave plan: every setting's value in force marked as offered, the mode, the integration run line, each member's rounds and the test-practice sentence"
       ]
     },
     "wave lock": {

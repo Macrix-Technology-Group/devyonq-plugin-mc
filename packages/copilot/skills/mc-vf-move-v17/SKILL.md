@@ -18,6 +18,8 @@ Product: one Move Acceptance record, verdict PASS or FAIL, in VF-{SCOPE}-001.
 
 `mc17 version`, exact-title resolution of `MANIFEST-{SCOPE}-001`, pin gate as everywhere. Read the census (`mc17 read collection --id {collection_id}`), because every check below runs against what actually exists.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The sweep, artifact by artifact
 
 For every governed artifact, read its verification and approval state from the ledger by selector (`/records/*[/refs/0/doc={name}]`) and its tracked row from the Manifest, and record what stands:

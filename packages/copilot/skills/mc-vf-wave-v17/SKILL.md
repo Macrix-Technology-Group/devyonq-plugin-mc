@@ -23,6 +23,8 @@ The plan's force is its ruling record; an unruled plan is verified as binding no
 
 `mc17 version`, exact-title resolution of the plan and the Manifest, limit 50, the pin gate as everywhere in this line.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The mechanical reads
 
 ```bash

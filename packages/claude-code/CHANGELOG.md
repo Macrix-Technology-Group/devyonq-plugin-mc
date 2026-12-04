@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.10 - 2026-11-30
+
+- **The release carries mc-run.** The public tree now holds `packages/openai-api/`, the package the DevyonQ Worker
+  starts, under the same checks as an installed package. No marketplace file offers it and no host installs it, so a
+  Worker can take its release from the public repository alone.
+- **Every approval skill writes the verdict and the decision the same way.** `mc-apr-spec-v17`, `mc-apr-tp-v17`,
+  `mc-apr-arch-v17` and `mc-apr-ip-v17` record `Approved` and `Approved with conditions` as PASS and `Rejected` as
+  FAIL, and open the record's body with `Decision: Approved`, `Decision: Approved with conditions` or
+  `Decision: Rejected`.
+- **On a Worker, the interview skills ask in batches.** `mc-cre-mission-v17`, `mc-cre-arch-v17`, `mc-cre-ip-v17` and
+  `mc-cre-wave-v17` put their questions in one form, each question a field with its default and reason, and read the
+  answers back one line per field. Where a person reads the replies, they still ask one question at a time.
+  `mc-cre-wave-v17` names who answers each of its two asks and takes no branch lock on a Worker.
+- **Skills read a document by asset id where the prompt names one.** A skill that resolves a document by its title
+  reads it by the asset id the prompt gives instead.
+- **`mc17 wave draft` works outside a repository.** It sends its `--out` file in the form the gateway accepts, so a
+  session that runs in no checkout can draft a Wave Plan. It needs the DevyonQ engine that accepts that form.
+- **Four drafting skills: `mc-drf-spec-v17`, `mc-drf-arch-v17`, `mc-drf-ip-v17` and `mc-drf-tp-v17`.** Each drafts
+  every section of its document that still holds the template's placeholder, from a description in the person's own
+  words, the authority's decision sections included. It leaves every section a person wrote as it stands, marks the
+  status line as drafted by an AI agent, runs `mc-plain-v17` and sends the whole body with `mc17 amend --body`. It
+  never sends with `--written-by` and records no approval: the authority reads the draft and approves it. The skills
+  run in Claude Code, in GitHub Copilot CLI and as a DevyonQ Worker step, where they ask for the description through
+  the step's ask command.
+
 ## 0.2.9 - 2026-11-17
 
 - **Each CanonQ instance holds its own ledger schema.** `mc-vf-manifest-v17` no longer names macrix's schema id.

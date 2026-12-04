@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+/* mc-run: runs Mission Control against an OpenAI-compatible chat-completions endpoint, from a checkout.
+ *
+ *   mc-run identity   the package's name and version from package.json, then its FILES.lock
+ *   mc-run routes     every row of the dispatch table: its gates, its handler and, for a shell row, its limits
+ *   mc-run run --skill <name> --profile <name> [options]   one session of one skill of the package
+ *
+ * Two options of run set limits a caller holds the session to, each read once at start (harness/limits.js):
+ * --allowed-tools <file> refuses every call outside the allow-list the file names, answers the model the refusal and
+ * writes one line in transcript.jsonl for each, naming the tool, the reason and the call's id; --max-tokens <n> halts the
+ * session once the token figures the endpoint reports reach n. A session started with neither runs as it did before.
+ */
+'use strict'
+const fs = require('node:fs')
+const path = require('node:path')
+const root = path.resolve(__dirname, '..')
+const runner = require(path.join(root, 'harness', 'orchestration-harness.js'))
+const cmd = process.argv[2]
+
+if (cmd === 'identity') {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+  process.stdout.write(pkg.name + ' ' + pkg.version + '\n' + 'root ' + root.split(path.sep).join('/') + '\n')
+  process.stdout.write(fs.readFileSync(path.join(root, 'FILES.lock'), 'utf8'))
+} else if (cmd === 'routes') {
+  // Every row, the corpus rows included. The surface registers with no client to call, so a row prints and nothing is
+  // read.
+  const journal = { line: function () {}, spool: function () {} }
+  const d = runner.makeDispatch(journal, runner.makeRefusalLedger())
+  runner.defaultRoutes(d, 0)
+  const surface = require(path.join(root, 'harness', 'canonq-surface.js'))
+  surface.register(d, { client: null })
+  for (const r of d.rows()) {
+    // A shell row names its reader and its time limits.
+    const shell = r.recogniser ? '  recogniser: ' + r.recogniser + '  limit: ' + r.timeLimit.defaultS + 's, ' + r.timeLimit.appendS + 's for mc17 append, create or amend with --ledger, ' + r.timeLimit.stageS + 's for stage' : ''
+    console.log(r.name + '  gates: ' + (r.gates.join(',') || 'none') + '  handler: ' + r.handler + shell)
+  }
+} else if (cmd === 'run') {
+  /* The session: read a profile, open a session directory, register the gate adapter and the corpus surface
+   * into the dispatch, hand the model the tool set the table itself declares, and run the session. Every figure
+   * this path uses comes from a file or the environment.
+   *
+   * The endpoint key is read by the transport from the profile's own named variable, and no shell of this
+   * session holds it, so a shell command cannot read it back; the writer-side redactor replaces any value equal to
+   * it in every tool result, journal line, spool and session file before it is written. No corpus credential stands
+   * in this session at all: every harness command and every corpus read runs through the plugin's launcher
+   * client/mc17, which signs in to DevyonQ with what mc17 login keeps in the credential store.
+   */
+  const args = {}
+  const usage = 'usage: mc-run run --skill <name> --profile <name> [--endpoints <file>] [--session-dir <dir>] [--turn <text>|--turn-file <file>] [--max-turns <n>] [--depth <n>] [--allowed-tools <file>] [--max-tokens <n>]'
+  // The options of the usage line, each spelled --name <value>; any other option, and --name=value, starts no session.
+  const OPTIONS = ['skill', 'profile', 'endpoints', 'session-dir', 'turn', 'turn-file', 'max-turns', 'depth', 'allowed-tools', 'max-tokens']
+  for (let i = 3; i < process.argv.length; i += 1) {
+    const a = process.argv[i]
+    if (/^--/.test(a) && (a.indexOf('=') >= 0 || OPTIONS.indexOf(a.slice(2)) < 0)) { console.error('mc-run run: ' + JSON.stringify(a) + ' is no option of mc-run run' + (a.indexOf('=') >= 0 ? ', which takes each value after its option, with no =' : '') + '.\n' + usage); process.exit(2) }
+    const m = /^--([a-z-]+)$/.exec(a)
+    if (m) { args[m[1]] = process.argv[i + 1] && !/^--/.test(process.argv[i + 1]) ? process.argv[i + 1] : 'true'; if (args[m[1]] !== 'true') i += 1 }
+  }
+  if (!args.skill || !args.profile) { console.error('mc-run run: --skill and --profile are both required.\n' + usage); process.exit(2) }
+
+  // The limits, read before any session folder stands; a limit that does not read starts no session.
+  const limits = args['allowed-tools'] !== undefined || args['max-tokens'] !== undefined ? require(path.join(root, 'harness', 'limits.js')) : null
+  let allowList = null
+  if (args['allowed-tools'] !== undefined) {
+    if (args['allowed-tools'] === 'true') { console.error('mc-run run: --allowed-tools needs a file.\n' + usage); process.exit(2) }
+    try { allowList = limits.readAllowList(path.resolve(args['allowed-tools']), root) } catch (e) { console.error('mc-run run: ' + e.message); process.exit(2) }
+  }
+  let cap = null
+  if (args['max-tokens'] !== undefined) {
+    if (!/^[1-9][0-9]*$/.test(args['max-tokens'])) { console.error('mc-run run: --max-tokens takes a whole number above 0, and was given ' + JSON.stringify(args['max-tokens']) + '.\n' + usage); process.exit(2) }
+    cap = limits.tokenCap(Number(args['max-tokens']), function (url, init) { return fetch(url, init) }, capRefused)
+  }
+
+  const endpointsFile = args.endpoints || path.join(root, 'endpoints.example.json')
+  let profile
+  try {
+    const profiles = (JSON.parse(fs.readFileSync(endpointsFile, 'utf8')).profiles) || []
+    profile = profiles.find(function (p) { return p.name === args.profile })
+    if (!profile) {
+      console.error('mc-run run: ' + endpointsFile + ' names no profile "' + args.profile + '"; it carries: ' + profiles.map(function (p) { return p.name }).join(', '))
+      process.exit(2)
+    }
+  } catch (e) { console.error('mc-run run: the endpoint profiles at ' + endpointsFile + ' could not be read: ' + e.message); process.exit(2) }
+
+  const skillDir = path.join(root, 'skills', args.skill)
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(args.skill) || !fs.existsSync(path.join(skillDir, 'SKILL.md'))) {
+    console.error('mc-run run: the package carries no skill named "' + args.skill + '"; it carries: ' + fs.readdirSync(path.join(root, 'skills')).join(', '))
+    process.exit(2)
+  }
+
+  const stamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14)
+  const sessionDir = args['session-dir'] || path.join(root, '.sessions', args.skill + '-' + stamp)
+  const userTurn = args['turn-file'] ? fs.readFileSync(args['turn-file'], 'utf8') : args.turn
+
+  const gateAdapter = require(path.join(root, 'harness', 'gate-adapter.js'))
+  const surface = require(path.join(root, 'harness', 'canonq-surface.js'))
+  const transcriptFile = path.join(sessionDir, 'transcript.jsonl')
+  let topJournal = null
+  // Under a limit the session's redactor is made here and handed to the session, so the lines below pass through it too.
+  const redact = limits ? runner.makeRedactor([profile.keyEnv].filter(Boolean)) : null
+  const appendLine = function (file, entry) {
+    fs.mkdirSync(sessionDir, { recursive: true })
+    fs.appendFileSync(file, redact(JSON.stringify(Object.assign({ at: new Date().toISOString() }, entry))) + '\n')
+  }
+
+  /* Each request the token cap refused: the transport wrote its body to requests.jsonl before it called the fetch, so
+   * responses.jsonl takes one line that answers it, { at, spawn?, forRequest, notSent: "token-cap" }, joined on that
+   * request line's n and spawn, and the endpoint received nothing. */
+  function capRefused () {
+    let last = null
+    try {
+      const lines = fs.readFileSync(path.join(sessionDir, 'requests.jsonl'), 'utf8').split('\n').filter(Boolean)
+      last = JSON.parse(lines[lines.length - 1])
+    } catch (e) { /* no request line stands to answer */ }
+    if (!last) return
+    appendLine(path.join(sessionDir, 'responses.jsonl'), Object.assign(last.spawn ? { spawn: last.spawn } : {}, { forRequest: last.n, notSent: 'token-cap' }))
+  }
+
+  /* The limits over one session's dispatch: the session's own and each child's. A call the allow-list refuses is
+   * answered with the refusal, journaled, and written as one line of transcript.jsonl with the tool, the reason and the
+   * call's id and no argument; once the token cap is reached, every call is refused and nothing runs. Every call the
+   * limits admit goes to the dispatch as it stands, its gates first. */
+  function holdLimits (dispatchObj, journal) {
+    // The line that opens the limits of a session; its spawn id names a child's denials in transcript.jsonl.
+    const spawnId = journal.line({ outcome: 'limits', allowList: allowList ? path.resolve(args['allowed-tools']) : null, maxTokens: cap ? Number(args['max-tokens']) : null }).spawn || null
+    const dispatch = dispatchObj.dispatch
+    dispatchObj.dispatch = async function (call) {
+      // The tool's name where the table holds a row of it, and a fixed word for any other name the model sent.
+      const name = call && typeof call.name === 'string' && dispatchObj.table.has(call.name) ? call.name : 'unknown-tool'
+      if (cap && cap.reached()) {
+        journal.line({ tool: name, outcome: 'token-cap-refused', cap: Number(args['max-tokens']), used: cap.used() })
+        return { error: '[mc-run reason] the session reached its token cap of ' + args['max-tokens'] + ', so ' + name + ' did not run.' }
+      }
+      const refusal = allowList ? limits.callRefusal(call, allowList, root, process.cwd()) : null
+      if (!refusal) return dispatch(call)
+      // The call's id, redacted first and then cut to 128 characters, so no part of a key survives the cut.
+      const callId = call && typeof call.id === 'string' ? redact(call.id).slice(0, 128) : null
+      journal.line({ tool: name, outcome: 'allow-list-denied', reason: refusal.code })
+      appendLine(transcriptFile, Object.assign(spawnId ? { spawn: spawnId } : {}, { denial: { tool: name, reason: refusal.code, toolCallId: callId } }))
+      return { error: '[mc-run reason] the allow-list of this session refuses ' + name + ' (' + refusal.code + '): ' + refusal.why + ', and nothing was run.' }
+    }
+    if (allowList) {
+      const toolSet = dispatchObj.toolSet
+      const offered = limits.offeredNames(allowList)
+      dispatchObj.toolSet = function () { return toolSet().filter(function (t) { return offered.indexOf(t.function.name) >= 0 }) }
+    }
+  }
+
+  runner.runSession({
+    root: root,
+    sessionDir: sessionDir,
+    depth: Number(args.depth || 0),
+    profile: profile,
+    skill: args.skill,
+    userTurn: userTurn,
+    maxTurns: Number(args['max-turns'] || 40),
+    fetchImpl: cap ? cap.fetch : undefined,
+    redact: redact || undefined,
+    // The wire runs after the built-in rows and before the first model turn: the gates first, so no corpus row
+    // can dispatch ungated, then the corpus surface's own rows, each a read of the client through the session's
+    // shell. With no Python 3 the gates are not built and the session stops here, before any endpoint call.
+    wire: function (dispatchObj, journal, session) {
+      gateAdapter.register(dispatchObj, {
+        root: root,
+        python: runner.resolvePython(),
+        bash: session.bash,
+        gateJournal: path.join(sessionDir, 'gate-journal.log'),
+        heavyJournal: path.join(sessionDir, 'heavy-journal.log'),
+        journal: journal
+      })
+      surface.register(dispatchObj, { client: function (argv) { return runner.clientCall(root, session.bash, argv, { keyEnvs: session.keyEnvs }) } })
+      // The limits wrap the dispatch last, so a call they refuse reaches no gate and no row.
+      if (!topJournal) topJournal = journal
+      if (allowList || cap) holdLimits(dispatchObj, journal)
+    }
+  }).then(function (r) {
+    const outcome = r.done ? 'done' : 'halted:' + r.halted
+    // A harness function the time limit abandoned may still hold the harness hook; the session's end goes past it.
+    const exit = runner.releaseContained()
+    console.log('mc-run run: ' + outcome + '; ' + r.messages.length + ' message(s); session at ' + sessionDir)
+    exit(r.done ? 0 : 1)
+  }, function (e) {
+    const exit = runner.releaseContained()
+    if (e && e.tokenCap) {
+      if (topJournal) topJournal.line({ outcome: 'halted', reason: 'token cap', cap: e.tokenCap.cap, used: e.tokenCap.used })
+      console.log('mc-run run: halted:token-cap; the endpoint reported ' + e.tokenCap.used + ' token(s), at or above the cap of ' + e.tokenCap.cap + '; session at ' + sessionDir)
+      exit(1)
+      return
+    }
+    console.error('mc-run run: ' + e.message)
+    exit(1)
+  })
+} else {
+  console.log('usage: mc-run run|routes|identity')
+  process.exit(cmd ? 1 : 0)
+}

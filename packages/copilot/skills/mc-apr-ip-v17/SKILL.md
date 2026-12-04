@@ -24,6 +24,8 @@ Notion or v1.6 IPs: mc-apr-ip (v1) or mc-apr-ip-v2.
 
 `mc17 version`, exact-title resolution, pin gate as everywhere. Read the IP's **Radius claimed** value and the Manifest's Authorities field, then run the gate the law names:
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ```bash
 mc17 radius --claimed {the IP's claim} --authority {the acting role: MO, TO or BO}
 ```
@@ -81,7 +83,7 @@ The command fetches the IP by its asset id and proves that the version on the pa
 
 ## Step 3 - The record, the id, the stamps
 
-1. **The ledger record**, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says: kind `approval`, verdict mapped (`Rejected` is FAIL, both others PASS), `refs` leading with the IP, `authorityWords` verbatim, evidence carrying the radius-gate output, the binding, the Step 1b `reviewed` output and the Step 1c `published` output; the body carrying the `Read:` line Step 1c printed, and the authority's answer verbatim where Step 1b answered `none`, and the review records named where it answered `prose`. Take the number the command prints.
+1. **The ledger record**, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says: kind `approval`, verdict mapped (`Approved` and `Approved with conditions` are PASS, `Rejected` is FAIL), the body's first line `Decision: Approved`, `Decision: Approved with conditions` or `Decision: Rejected`, the verdict the authority gave, `refs` leading with the IP, `authorityWords` verbatim, evidence carrying the radius-gate output, the binding, the Step 1b `reviewed` output and the Step 1c `published` output; the body carrying the `Read:` line Step 1c printed, and the authority's answer verbatim where Step 1b answered `none`, and the review records named where it answered `prose`. Take the number the command prints.
 2. **The id**: `mc17 aprid --scheme {declared} --scope {SCOPE} --authority {role} --artifact IP-{ipnum}` (sequence-keyed adds `--seq`).
 3. **The stamps, all live state, all guarded `--expect-binding unmoved`**: the Approvals entry on the IP from `mc17 aprentry`, and the Manifest row's Status and Approvals cells (`Approved, {date}, record {n}` and the entry). The same live-state write removes every entry at a binding other than the one this approval names, and adds their records to the line `Earlier approvals: ledger records {a}, {b}.`, which stands in the section in their place; `mc17 check` names each such entry as stale. The approval act writes no status line and nothing declarative; the guard enforces the boundary.
 4. **Promotion, where ruled**: `mc17 create --render apr` with `--type APR --authority A1 --lifecycle current`; the words stay in the ledger, the document cites the record. `mc17 create` refuses a governed title without proof of the plain-language pass (`AC-24`). So render the APR to a file first, run the skill `mc-plain-v17` over it, and create with `--file <rewrite.md> --plain <proof.json>` in the place of `--render apr`.

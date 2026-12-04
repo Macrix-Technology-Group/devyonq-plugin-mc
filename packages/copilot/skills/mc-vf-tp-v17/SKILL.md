@@ -24,6 +24,8 @@ Notion or v1.6 TPs: mc-vf-tp (v1) or mc-vf-tp-v2.
 
 `mc17 version`, exact-title resolution of the TP, its parent SPEC and the Manifest, limit 50. Pin gate as everywhere in this line.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The upstream gate
 
 The SPEC's last `verification` record at PASS opens the gate; anything else is BLOCKED, recorded, and stopped, naming `mc-vf-spec-v17`.

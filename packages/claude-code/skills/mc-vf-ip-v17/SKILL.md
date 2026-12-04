@@ -24,6 +24,8 @@ Notion or v1.6 IPs: mc-vf-ip (v1) or mc-vf-ip-v2.
 
 `mc17 version`, exact-title resolution of the IP and the Manifest, limit 50. Pin gate: v1.7 proceeds, v1.6 routes to `mc-vf-ip-v2` without a record, no pin stops.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The upstream gate
 
 The IP designs within the ARCH's constraints, so the ARCH stands verified and approved first. Read the ledger by selector for records leading with the parent ARCH the IP's Design Decisions section names:

@@ -18,6 +18,8 @@ Product: one Repair Move ready for mc-vf-ip-v17 and mc-apr-ip-v17.
 
 `mc17 version`. Resolve the parent's `MANIFEST-{SCOPE}-001` by exact title, pin gate as everywhere (v1.6 parents take no Repair Move: their line has none). Read the parent's status line: `Closed` routes to Step 3b, anything else to Step 3a. Read the parent's ARCH from the note beside its tracked table; a parent with no ARCH carries the repair under its SPEC alone and the plan says so.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The defect record
 
 A repair begins with a standing DEFECT record and never without one.

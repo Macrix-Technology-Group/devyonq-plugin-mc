@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sha256": "79aaec16cf488119d543b3698cc58f1ceaf801dc15f9b8a926c7b26dfb0abcce",
+  "sha256": "eac6fe6856f84e1a67a2a0bbd6b7db09cb46db47132b71c7056d97bc92b76484",
   "path": "src/devyonq/server/harness/contract/harness-contract.json",
-  "commit": "010a1b38f6f3e1f7c7a0cb66ae11f90cb83039e7"
+  "commit": "f5866788175d6a1207d0151de4354c5fa6cef8fb"
 }

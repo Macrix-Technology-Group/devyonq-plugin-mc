@@ -75,7 +75,7 @@ model set, the client spends nothing.
 
 | | |
 |---|---|
-| `skills/` | twenty-two skills, each suffixed `-v17`: creation (`mc-cre-mission-v17`, `mc-cre-arch-v17`, `mc-cre-ip-v17`, `mc-cre-wave-v17`, `mc-cre-repair-v17`), verification (`mc-vf-manifest-v17`, `mc-vf-spec-v17`, `mc-vf-arch-v17`, `mc-vf-ip-v17`, `mc-vf-tp-v17`, `mc-vf-wave-v17`, `mc-vf-move-v17`), approval (`mc-apr-spec-v17`, `mc-apr-arch-v17`, `mc-apr-ip-v17`, `mc-apr-tp-v17`), the independent act (`mc-adv-review-v17`), the plain-language pass (`mc-plain-v17`), the decision points (`mc-converge-v17`), a person's settings (`mc-cre-settings-v17`, `mc-adv-settings-v17`) and closure (`mc-close-mission-v17`) |
+| `skills/` | twenty-six skills, each suffixed `-v17`: creation (`mc-cre-mission-v17`, `mc-cre-arch-v17`, `mc-cre-ip-v17`, `mc-cre-wave-v17`, `mc-cre-repair-v17`), drafting with AI for the authority to approve (`mc-drf-spec-v17`, `mc-drf-arch-v17`, `mc-drf-ip-v17`, `mc-drf-tp-v17`), verification (`mc-vf-manifest-v17`, `mc-vf-spec-v17`, `mc-vf-arch-v17`, `mc-vf-ip-v17`, `mc-vf-tp-v17`, `mc-vf-wave-v17`, `mc-vf-move-v17`), approval (`mc-apr-spec-v17`, `mc-apr-arch-v17`, `mc-apr-ip-v17`, `mc-apr-tp-v17`), the independent act (`mc-adv-review-v17`), the plain-language pass (`mc-plain-v17`), the decision points (`mc-converge-v17`), a person's settings (`mc-cre-settings-v17`, `mc-adv-settings-v17`) and closure (`mc-close-mission-v17`) |
 | `client/mc17` | the client: `mc17 login` once per computer, then every harness command a skill or a hook runs; `client/mc17.cmd` runs it from PowerShell or cmd on Windows |
 | `client/contract/` | the harness contract the client carries; `mc17 version` prints which one |
 | `client/keys/` | the checking keys of the decisions the harness signs |

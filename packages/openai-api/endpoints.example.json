@@ -1,0 +1,161 @@
+{
+  "profiles": [
+    {
+      "name": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-5.6-luna",
+      "keyEnv": "OPENAI_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "deepseek-r1",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "deepseek/deepseek-r1",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 180,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "gpt-4o-mini",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-4o-mini",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 180,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "gpt-5.6-luna",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-5.6-luna",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "claude-sonnet-5",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "anthropic/claude-sonnet-5",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "kimi-k2-thinking",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "moonshotai/kimi-k2-thinking",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      },
+      "params": {
+        "max_tokens": 32000
+      },
+      "note": "OpenRouter routes this model to providers whose OUTPUT cap is below the default max_tokens the router derives from its context window, so a request with no cap is refused 400 by the provider before the model sees it. Measured 2026-09-08: max_tokens 100352 exceeds maximum 98304 (Novita), and 131072 exceeds 102400 (Google). The cap is declared here and the transport sends it."
+    },
+    {
+      "name": "kimi-k3",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "moonshotai/kimi-k3",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "gpt-6-astra",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-6-astra",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    },
+    {
+      "name": "gpt-6-astra-pro",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-6-astra-pro",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "temperature": 0,
+      "timeoutS": 600,
+      "retry": {
+        "statuses": [
+          429,
+          500,
+          502,
+          503
+        ],
+        "max": 3
+      }
+    }
+  ]
+}

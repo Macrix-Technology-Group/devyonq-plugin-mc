@@ -1,0 +1,12 @@
+{
+  "name": "mc-run",
+  "version": "0.2.10",
+  "description": "Mission Control v1.7 on an OpenAI-compatible chat-completions endpoint: the skills, the harness and the hook gates of the package, run by mc-run from a checkout.",
+  "private": true,
+  "bin": {
+    "mc-run": "bin/mc-run"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

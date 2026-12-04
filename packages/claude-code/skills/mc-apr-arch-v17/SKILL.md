@@ -26,6 +26,8 @@ Notion or v1.6 ARCHs: mc-apr-arch (v1) or mc-apr-arch-v2.
 
 `mc17 version`, then resolve the ARCH and the Manifest by exact-title search, limit 50. Pin gate as everywhere: v1.7 proceeds, v1.6 routes to the v2 family, no pin stops. **The authority gate:** the Manifest's Authorities field names the TO, and an approval for a role the Manifest leaves empty is refused, the refusal naming the empty field; it is cleared by a Manifest change and never by this skill choosing a name.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - Currency
 
 ```bash
@@ -82,7 +84,7 @@ One question at a time, the answers verbatim.
 
 ## Step 3 - The record, the id, the stamps
 
-1. **The ledger record first**, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says: kind `approval`, verdict mapped (`Approved` and `Approved with conditions` are PASS, `Rejected` is FAIL), `refs` leading with the ARCH, `authorityWords` verbatim, evidence carrying the Step 1 binding output, the verification record's pointer, the Step 1b `reviewed` output and the Step 1c `published` output; the body carrying the `Read:` line Step 1c printed, and the authority's answer verbatim where Step 1b answered `none`, and the review records named where it answered `prose`. Read the assigned `n` back before naming it anywhere.
+1. **The ledger record first**, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says: kind `approval`, verdict mapped (`Approved` and `Approved with conditions` are PASS, `Rejected` is FAIL), the body's first line `Decision: Approved`, `Decision: Approved with conditions` or `Decision: Rejected`, the verdict the authority gave, `refs` leading with the ARCH, `authorityWords` verbatim, evidence carrying the Step 1 binding output, the verification record's pointer, the Step 1b `reviewed` output and the Step 1c `published` output; the body carrying the `Read:` line Step 1c printed, and the authority's answer verbatim where Step 1b answered `none`, and the review records named where it answered `prose`. Read the assigned `n` back before naming it anywhere.
 2. **The id**: `mc17 aprid --scheme {the Manifest's declared scheme} --scope {SCOPE} --authority TO --artifact ARCH-{archnum}` (sequence-keyed adds `--seq`). The creation act refuses an id outside the declared scheme, which is why the id comes from the tool.
 3. **The Approvals entry**, composed by the tool so the load-bearing form cannot drift, then written as one guarded live-state edit:
 

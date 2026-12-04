@@ -23,6 +23,8 @@ Gates: a current PASS verification, named by record; the review gate, no open wo
 
 `mc17 version`, exact-title resolution, pin gate as everywhere. The Manifest's Authorities field names the acting role's person, and an approval for an empty role is refused naming the field. A delegation clause beside the name covers a delegate acting.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - Currency
 
 ```bash
@@ -73,7 +75,7 @@ The command fetches the SPEC by its asset id and proves that the version on the 
 
 ## Step 3 - The record, the id, the stamps
 
-The ledger `approval` record first, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says (`refs` leading with the SPEC, `authorityWords` verbatim, the verification record cited, the evidence carrying the Step 1b `reviewed` output and the Step 1c `published` output, the body carrying the `Read:` line Step 1c printed and the authority's answer verbatim where Step 1b answered `none` and the review records named where it answered `prose`), `n` read back. Then `mc17 aprid --scheme {declared} --scope {SCOPE} --authority {role} --artifact SPEC-{specnum}`. Then one guarded amend on the SPEC's Approvals section with the `aprentry` line, and one on the Manifest's SPEC row Approvals cell, both `--expect-binding unmoved`. The same live-state write removes every entry at a binding other than the one this approval names, and adds their records to the line `Earlier approvals: ledger records {a}, {b}.`, which stands in the section in their place; `mc17 check` names each such entry as stale. The approval writes no status line: the header word is the verification act's.
+The ledger `approval` record first, appended with `mc17 append {ledger_asset_id} --record <record.json>`, the record written to a file first as *Writing a ledger record* says (kind `approval`, verdict mapped (`Approved` and `Approved with conditions` are PASS, `Rejected` is FAIL), the body's first line `Decision: Approved`, `Decision: Approved with conditions` or `Decision: Rejected`, the verdict the authority gave, `refs` leading with the SPEC, `authorityWords` verbatim, the verification record cited, the evidence carrying the Step 1b `reviewed` output and the Step 1c `published` output, the body carrying the `Read:` line Step 1c printed and the authority's answer verbatim where Step 1b answered `none` and the review records named where it answered `prose`), `n` read back. Then `mc17 aprid --scheme {declared} --scope {SCOPE} --authority {role} --artifact SPEC-{specnum}`. Then one guarded amend on the SPEC's Approvals section with the `aprentry` line, and one on the Manifest's SPEC row Approvals cell, both `--expect-binding unmoved`. The same live-state write removes every entry at a binding other than the one this approval names, and adds their records to the line `Earlier approvals: ledger records {a}, {b}.`, which stands in the section in their place; `mc17 check` names each such entry as stale. The approval writes no status line: the header word is the verification act's.
 
 ## Writing a ledger record
 

@@ -1364,6 +1364,16 @@
         "locks"
       ],
       "forms": {
+        "draft": {
+          "kind": "read",
+          "paths": [
+            "--out"
+          ],
+          "facts": [
+            "git",
+            "locks"
+          ]
+        },
         "lock": {
           "kind": "write",
           "paths": [

@@ -23,6 +23,8 @@ The force of the artifact: one ruling record in VF-{SCOPE}-001, named in the pla
 
 `mc17 version`, exact-title resolution of `MANIFEST-{SCOPE}-001`, limit 50, pin gate: v1.7 proceeds, v1.6 has no wave-plan law and stops with that sentence, no readable pin stops. A Mission with no VF ledger stops: the ruling record needs somewhere to land, and the chain starts at `mc-vf-manifest-v17`.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The evidence
 
 Read, and hold as evidence with the command outputs kept verbatim:
@@ -50,6 +52,39 @@ Ask each question separately over the proposal, and record the words verbatim. T
 4. **Where the wave holds two or more plans, the landing order, the Technical Owner's:** offer the edge-consistent order. An override that violates a declared edge is refused here with the edge named: the repair is a ruling on the ARCH or the IP that declares the edge, never a plan that silently contradicts it.
 5. **The grouping reason and the order reason**, where the wave holds two or more plans: one short passage each, in the authority's own words, into the plan's two ruling sections.
 
+### On a Worker: the questions in batches
+
+Where the session's prompt says that no person reads your replies, a Worker runs this skill, and each question
+costs a round trip through DevyonQ. Ask in batches there:
+
+1. Gather every question of this step whose answer depends on no other answer into one batch. In
+   `mc-cre-mission-v17`, the questions of Step 3 count as questions of this step.
+2. A batch holds only questions owed to one role. Questions for different authorities go in separate asks, each
+   naming its own role.
+3. Write the batch as Markdown: a first line `## {what this step makes}: {the document}`, one line on what the
+   answers decide, then one `dq-question` block of kind `form` that holds the questions.
+   Write no list of the questions in the text: DevyonQ shows each question once, as its own field.
+   Give each question one field, its `id` `q{n}` in the order asked and its `label` the question's own words.
+   Use a `choice` field where the question offers choices, each option with its `description` where it needs one,
+   and a `text` field otherwise.
+   Put the default, the values the person may type and why the question is asked in the field's `help`.
+   A form holds at most 24 fields, so a batch of more than 24 questions goes in two asks.
+4. Ask it once with the Worker's ask command, and stop. The whole Markdown goes into `text` as one JSON string, on
+   the one line between the here-document marks, with each line break written `\n`.
+5. The answer comes back as the person's words, one line per question in the batch's order, `{label}: {answer}`.
+   Read line n as the answer to question n. An answer left unclear, or written `(no answer)`, goes into the next
+   batch.
+6. A question whose wording, or whose asking at all, depends on an earlier answer goes into the next batch, after
+   that answer.
+
+Where a person reads your replies, this step's rule of one question at a time holds unchanged.
+
+The two asks of this skill on a Worker:
+
+- Where the wave holds two or more plans, the first ask names the role BO. It holds item 3 and the grouping reason of item 5.
+- The second ask names the role TO. It holds item 1, item 4 and the order reason of item 5. It follows the first, because the order runs over the members the grouping keeps.
+- Where the wave holds one plan, one ask with the role TO holds item 1.
+
 ## Step 4 - Create, check, note, verify, rule, mark
 
 Run the items in this order. Nothing is ruled before the plan stands in the corpus, checked and verified, because a ruling taken over a draft file binds a text with no version and no binding.
@@ -63,6 +98,7 @@ Run the items in this order. Nothing is ruled before the plan stands in the corp
 7. **The register rows:** append each ruling to `RULINGS-{SCOPE}-001` by guarded amend (`--class artifact --expect-binding any`, the register is live state; where the rows move the register's binding, the amend names the authority with `--written-by` and the Manifest with `--manifest {manifest_asset_id}`, since each row carries that person's own words and the command passes only a name the Manifest's Authorities section lists), each ruling a `### R{n}` section placed at the end of `## Rulings`, before `## Change Log`, because `mc17 rulings` reads no ruling outside that section, each row's words verbatim in a fence, Given `TO, {date}` for the choices and the order and `BO, {date}` for the grouping, Implemented in `WAVE-PLAN-{SCOPE}-{seq} - asset {id}`, Verified by `VF-{SCOPE}-001 record {n}`. Where the register holds no row yet, or `mc17 amend` refuses a row and names the register's scaffold record, its first rows go in by `mc17 amend --jargon --plain <proof.json> --manifest {manifest_asset_id} --ledger {ledger_asset_id}`, the skill `mc-plain-v17` run over the whole register as those rows leave it; the later rows go in by `--written-by`, as this item says. A Mission with no register gets one now: `mc17 create --render rulings --answers <answers.json> --scaffold --ledger {ledger_asset_id} --type RULINGS --authority A2 --lifecycle current`, with the Mission's tags and domains, its row noted beside the tracked table, because a ruling heard and written nowhere is the edge IP-MC17-004 exists to close.
 8. **The flip, live state only:** one guarded amend, `--expect-binding unmoved`, setting the status line to `**Status:** Ruled: VF-{SCOPE}-001 record {n}, {date}. Immutable from that record on; a change is the next plan in the series.` Where members await approval, the line carries `The wave opens when every member is approved.` In the same act the note's slot changes from `Unruled` to `Ruled: record {n}`. The binding the record cites is the binding the plan keeps, which is the whole design: the status line stands outside the binding, so the flip moves nothing the verification read.
 9. **The branch lock** (IP-MC17-003 Part 1; Profile 8.1, wave work reaches the branch only through the runner). Once per repository, `mc17 wave hooks --repo <path>` installs `.mc17/hooks/pre-commit` and sets `core.hooksPath`; commit the hooks directory and record the act in the repo's setup note. Then, on the Mission's branch, `mc17 wave lock --plan {plan_asset_id} --name WAVE-PLAN-{SCOPE}-{seq} --record {n} --repo <path> --manifest {manifest_asset_id} --ledger {ledger_asset_id} --arch {arch_asset_id} --map map.json` writes and commits `.mc17/wave.json`; the engine keeps the wave token and prints none (D34); for a plan run by hand whose row `wave.prompts` reads `template` the lock also carries `handPrompts`, the digest of each start text the plan rules, which the heavy-run hook reads at each agent start; the lock line passes the four inputs `mc17 wavecheck` took in item 2. `mc17 wave script` writes the token into the wave script's stage specs as `waveToken`, where `runStage` hands it to its build and fix agents; it is stored nowhere else. From this commit on, a commit on the branch outside a stage call is refused by the hook, and a deliberate override (`MC17_WAVE_OVERRIDE=<reason>`) is journaled and named by the closure history check. When the wave's integration stage has passed and the branch has reached the trunk, `mc17 wave unlock --repo <path>` removes the lock in a commit of its own, the engine supplying the token. The unlock also removes from the store's `hand.json` every entry of the wave, whatever checkout the lock was taken in, and prints a `Registry :` line for each; a line that opens `Clone` names each other checkout of the wave that still holds the lock file, and the session removes that clone, because the heavy-run hook judges every folder under it as part of the wave while the file stands. A superseding plan in the series unlocks the old wave and locks the new one.
+   Where the session's prompt says that no person reads your replies, skip this item: code tasks run outside the wave runner and take no lock.
 10. **The supersession mark**, where a prior plan exists: one guarded amend on the prior plan's status line, `--expect-binding unmoved`, prefixing `Superseded by WAVE-PLAN-{SCOPE}-{seq}, {date}.` Its note beside the Manifest's tracked table is updated in the same act; each plan note reads `WAVE-PLAN-{SCOPE}-{seq} - asset {id} - AO {ao_string} - {Unruled | Ruled: record {n} | Superseded by {next}} - {date}`, and the AO rides in it because `mc-vf-wave-v17` compares the plan's own AO line against it.
 
 **The verification owed.** Where `mc17 amend` printed `VERIFICATION OWED NOW: {skill}` as its last line, run that skill over the document before this skill reports: the note, the flip and the supersession mark are live-state writes and owe none; the register rows of item 7 owe what their amend prints; a line `NO VERIFIER: {class}` owes nothing.

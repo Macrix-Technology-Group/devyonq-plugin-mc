@@ -24,6 +24,8 @@ Notion or v1.6 Missions: mc-cre-ip (v1) or mc-cre-ip-v2.
 
 `mc17 version` first. Resolve `MANIFEST-{SCOPE}-001` by exact-title search, limit 50, the candidate-generator rule. Pin gate: v1.7 proceeds, v1.6 routes to `mc-cre-ip-v2`, no readable pin stops. Every call runs against the corpus the Manifest names.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The gates, before any question
 
 - **Shape.** An Interface Mission has no Implementation Plans. Refuse, quoting the shape field.
@@ -34,12 +36,41 @@ Notion or v1.6 Missions: mc-cre-ip (v1) or mc-cre-ip-v2.
 
 ## Step 2 - The interview, four questions
 
+Ask one at a time; each is answerable in one line.
+
 1. **The number:** `IP-{SCOPE}-{ipnum}` stands?
 2. **The Module:** offer the values from the Manifest's Modules roster. Where the roster is provisional or `[TBD]`, take `[TBD]` and say verification will record the dependency.
 3. **The AO:** default the Manifest's default AO. An AI-AO is refused: an IP is an internal artifact of an Active Mission.
 4. **The Summary:** one drafted line, or `defer` to the template's declared `[TBD]`.
 
 The work mode comes from the Manifest's Work Modes table, gated where undeclared, and is never asked.
+
+### On a Worker: the questions in batches
+
+Where the session's prompt says that no person reads your replies, a Worker runs this skill, and each question
+costs a round trip through DevyonQ. Ask in batches there:
+
+1. Gather every question of this step whose answer depends on no other answer into one batch. In
+   `mc-cre-mission-v17`, the questions of Step 3 count as questions of this step.
+2. A batch holds only questions owed to one role. Questions for different authorities go in separate asks, each
+   naming its own role.
+3. Write the batch as Markdown: a first line `## {what this step makes}: {the document}`, one line on what the
+   answers decide, then one `dq-question` block of kind `form` that holds the questions.
+   Write no list of the questions in the text: DevyonQ shows each question once, as its own field.
+   Give each question one field, its `id` `q{n}` in the order asked and its `label` the question's own words.
+   Use a `choice` field where the question offers choices, each option with its `description` where it needs one,
+   and a `text` field otherwise.
+   Put the default, the values the person may type and why the question is asked in the field's `help`.
+   A form holds at most 24 fields, so a batch of more than 24 questions goes in two asks.
+4. Ask it once with the Worker's ask command, and stop. The whole Markdown goes into `text` as one JSON string, on
+   the one line between the here-document marks, with each line break written `\n`.
+5. The answer comes back as the person's words, one line per question in the batch's order, `{label}: {answer}`.
+   Read line n as the answer to question n. An answer left unclear, or written `(no answer)`, goes into the next
+   batch.
+6. A question whose wording, or whose asking at all, depends on an earlier answer goes into the next batch, after
+   that answer.
+
+Where a person reads your replies, this step's rule of one question at a time holds unchanged.
 
 ## Step 3 - Create, in one guarded act
 

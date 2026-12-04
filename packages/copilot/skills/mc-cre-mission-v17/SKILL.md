@@ -70,6 +70,8 @@ Mission Control v1.6 and Mission Control v1.7 are two complete systems running s
 ## Step 0 - Resolve and pin Mission Control v1.7
 **Which copy of this plugin is running, before anything rests on it.** `mc17 version` names the plugin, its version and the root it resolved, and on Claude Code the value of `CLAUDE_PLUGIN_ROOT`, which that host sets to the installed plugin's own directory. **The cache directory's name is evidence of nothing**: Claude Code names it from the version present at first install and never renames it on update, so a directory reading `0.1.0` routinely holds a later version. The manifest beside the harness is what is running. Mission Seventeen-13 spent the longest part of its Step 0 on that question with no command that answered it.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 
 This step runs before everything else: before parsing the argument, before the collision check, before any prompt. **It asks nothing.** It resolves, hashes, and states the pin. The one question the pin needs, the trial declaration, is asked at Step 4.0, after the collision check, so a Mission that collides costs the operator nothing.
 
@@ -529,6 +531,68 @@ The SPEC's summary and the Test Plan's summary wait on content this interview do
 #### 4k. Echo the interview back
 
 Before creating anything, echo shape, specialties, authorities, the AO kind and its escalation contact where one applies, the collapse declaration, work modes, execution machinery, APR scheme, Supersedes, Identity, Domain, Scope tags and Advances in one block, **marking each as the operator's own answer or as an offered default taken as offered**, and say that creation starts on confirmation. The Manifest records the value and never which of the two it was, so the marking is the operator's last chance to see a default he did not examine.
+
+#### On a Worker: the questions in batches
+
+Where the session's prompt says that no person reads your replies, a Worker runs this skill, and each question
+costs a round trip through DevyonQ. Ask in batches there:
+
+1. Gather every question of this step whose answer depends on no other answer into one batch. In
+   `mc-cre-mission-v17`, the questions of Step 3 count as questions of this step.
+2. A batch holds only questions owed to one role. Questions for different authorities go in separate asks, each
+   naming its own role.
+3. Write the batch as Markdown: a first line `## {what this step makes}: {the document}`, one line on what the
+   answers decide, then one `dq-question` block of kind `form` that holds the questions.
+   Write no list of the questions in the text: DevyonQ shows each question once, as its own field.
+   Give each question one field, its `id` `q{n}` in the order asked and its `label` the question's own words.
+   Use a `choice` field where the question offers choices, each option with its `description` where it needs one,
+   and a `text` field otherwise.
+   Put the default, the values the person may type and why the question is asked in the field's `help`.
+   A form holds at most 24 fields, so a batch of more than 24 questions goes in two asks.
+4. Ask it once with the Worker's ask command, and stop. The whole Markdown goes into `text` as one JSON string, on
+   the one line between the here-document marks, with each line break written `\n`.
+5. The answer comes back as the person's words, one line per question in the batch's order, `{label}: {answer}`.
+   Read line n as the answer to question n. An answer left unclear, or written `(no answer)`, goes into the next
+   batch.
+6. A question whose wording, or whose asking at all, depends on an earlier answer goes into the next batch, after
+   that answer.
+
+Where a person reads your replies, this step's rule of one question at a time holds unchanged.
+
+The batches of this skill on a Worker. Every question goes to the person who creates the Mission, because the Mission
+does not exist yet, so every batch names one role. The commands a batch 1 question offers its choices from run before
+batch 1: `mc17 mission projects` and the domain and Product Vision searches of 4i and 4j. The last ask follows the last
+batch that holds a question.
+
+| Question (heading, line of this file before this section) | Batch | Waits on |
+|---|---|---|
+| Step 3, a collision found: another name, or abort (`:223`) | alone, before batch 1 | the collision check; the run stops on a hit |
+| Step 3, the Mission ID (`:229`) | 1 | nothing |
+| 4.0, the trial declaration, on the trial path alone (`:256`) | 1 | nothing |
+| 4a, the shape (`:262`) | 1 | nothing |
+| 4b, the specialties, as one question of five values with `none` among them (`:285`, `:289`) | 1 | nothing |
+| 4c, the DevyonQ project (`:309`) | 1 | nothing |
+| 4c, the Verifier (`:342`) | 1 | nothing |
+| 4f, whether AI agents perform the work (`:385`) | 1 | nothing |
+| 4f-bis, the delivery context, four items (`:432`) | 1 | nothing |
+| 4g, the APR scheme (`:445`) | 1 | nothing |
+| 4i, Identity and Domain (`:472`) | 1 | nothing |
+| Step 3, the authority that outranks the derivation (`:233`) | 2 | a departure from the derived ID |
+| 4b, the specialist authorities (`:297`) | 2 | the specialties named |
+| 4c, the Factory (`:315`) | 2 | a project that links several Factories |
+| 4c, BO, TO, MO and the default AO, offered from the project's people (`:317`, `:324-330`) | 2 | the project; the AO's default names the TO's item of the same batch |
+| 4e, whether the Mission ships code (`:369`) | 2 | a shape other than Interface (`:371`) |
+| 4f, the fleet on Claude Code (`:393`) | 2 | `yes` to AI agents |
+| 4h, Supersedes (`:456`) | 2 | the shape Revision |
+| 4i, the Scope tags to confirm (`:480`) | 2 | the Mission ID, the Product references and the project |
+| 4j, Advances (`:507`) | 2 | a Product Vision found for the Product references (`:499-505`) |
+| 4c, the AI-AO's escalation contact, and the human AO of the SPEC and the TP (`:334`, `:338`) | 3 | a default AO that is an automated process |
+| 4d, the collapsed authorities (`:354`) | 3 | one name in two or more of BO, TO, MO and the default AO (`:352`) |
+| 4e, the work modes (`:373`) | 3 | the shape, the specialties and whether the Mission ships code (`:375`) |
+| 4f, launch fingerprinting and the merge bar (`:413`, `:415`) | 3 | a second `yes` (`:399`) |
+| 4i, the reason where no `product:` or `customer:` tag stands (`:493`) | 3 | the confirmed Scope tags |
+| 4j-bis, the Summary (`:519`) | the last ask | every answer before it |
+| 4k, the echo (`:531`) | the last ask | every answer before it |
 
 ### Step 5 - Create the Mission collection
 

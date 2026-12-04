@@ -51,3 +51,7 @@ client/mc17 login
 On Windows, run `client\mc17.cmd login` from PowerShell or cmd.
 
 To check the sign-in, run `client/mc17 version`. To sign out, run `client/mc17 logout`.
+
+## The mc-run package
+
+The folder `packages/openai-api` holds mc-run, the runner the DevyonQ Worker starts to run a Mission Control skill on a model reached through the OpenAI API, or through another endpoint that speaks its chat-completions protocol. You don't install it into Claude Code or Copilot, and no marketplace file offers it: a Worker set up from this repository finds it in the release it takes.

@@ -18,6 +18,8 @@ Gate: the Move Acceptance record at PASS, at bindings that still hold.
 
 `mc17 version`, exact-title resolution, pin gate as everywhere. Read the census whole: closure freezes everything, so everything is read.
 
+Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it.
+
 ## Step 1 - The gate
 
 The ledger's last Move Acceptance record (the `mc-vf-move-v17` verification leading with the Manifest) stands at PASS, and the Manifest's binding now equals the binding that record read. A missing, failed or stale acceptance refuses closure naming `mc-vf-move-v17` as the way back. Every numbered closure condition is then re-read against the records, and an unsatisfied condition refuses closure naming it; conditions 3 and 4 are conditional rules: binding where a measurement was commissioned, and resolved by the Business Owner's recorded statement where none was. The statement lives in the closure record (Step 2), and the conditions' own text is read against it.

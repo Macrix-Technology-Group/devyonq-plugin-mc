@@ -96,7 +96,7 @@ A row appended to the tracked table, a merge recorded, a status advanced from Dr
 
 ### Step 1 - Identify the target Manifest
 
-Determine which Manifest to verify. Sources, in priority order:
+Determine which Manifest to verify. Where the prompt names asset ids, read by id: read each document the prompt names by its asset id, and resolve no title for it. Otherwise the sources, in priority order:
 
 1. User names a Manifest (asset title `MANIFEST-{SCOPE}-001`, asset id) or a Mission.
 2. A document the person has selected and names in the conversation (a `MANIFEST-*` title).
